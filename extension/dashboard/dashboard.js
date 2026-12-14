@@ -29,6 +29,7 @@ document.querySelector(".brand").addEventListener("click", (event) => event.prev
 document.querySelectorAll(".answer-choice").forEach((button) => {
   button.addEventListener("click", () => checkAnswer(button.dataset.answer === "true"));
 });
+document.querySelector(".speak-word").addEventListener("click", pronounceWord);
 document.querySelector(".next-question").addEventListener("click", nextQuestion);
 document.querySelector(".delete-all").addEventListener("click", removeAllWords);
 chooseButton.addEventListener("click", () => connectFile(false));
@@ -131,6 +132,39 @@ function checkAnswer(answer) {
     link.hidden = true;
   }
   document.querySelector(".next-question").hidden = false;
+}
+
+function pronounceWord() {
+  const word = currentQuestion?.wordEntry.word;
+  if (!word) return;
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+    showNotice(new Error("Speech playback is not available in this browser."));
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(word);
+  const englishVoice = chooseEnglishVoice(window.speechSynthesis.getVoices());
+  utterance.lang = englishVoice?.lang || "en-US";
+  utterance.rate = 0.9;
+  if (englishVoice) utterance.voice = englishVoice;
+  window.speechSynthesis.speak(utterance);
+}
+
+function chooseEnglishVoice(voices) {
+  const englishVoices = voices.filter((voice) => /^en(-|_|$)/i.test(voice.lang));
+  const qualityScore = (voice) => {
+    const name = voice.name.toLowerCase();
+    if (/natural|neural|premium/.test(name)) return 3;
+    if (name.includes("google")) return 2;
+    return 1;
+  };
+
+  return englishVoices.sort((left, right) =>
+    qualityScore(right) - qualityScore(left) ||
+    Number(right.default) - Number(left.default) ||
+    left.name.localeCompare(right.name)
+  )[0];
 }
 
 function renderWordList() {
