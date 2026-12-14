@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bangla Vocab Builder</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="mark" aria-hidden="true">অ</div>
+        <div>
+          <h1>Bangla Vocab Builder</h1>
+          <p>Keep every word. Practice anytime.</p>
+        </div>
+      </header>
+      <section class="storage-card" aria-live="polite">
+        <div class="status-row">
+          <span class="status-dot"></span>
+          <strong class="status-label">Checking storage…</strong>
+        </div>
+        <p class="storage-detail">Your vocabulary is backed up in a local JSON file and browser storage.</p>
+        <p class="storage-error" role="alert"></p>
+        <div class="button-stack">
+          <button class="secondary choose-file" type="button">Choose storage file</button>
+          <button class="secondary reconnect-file" type="button" hidden>Reconnect storage file</button>
+        </div>
+      </section>
+      <button class="primary open-challenge" type="button">Open Challenge</button>
+      <p class="word-count">Loading saved words…</p>
+      <p class="notice" role="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

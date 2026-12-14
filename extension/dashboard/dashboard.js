@@ -1,0 +1,242 @@
+import {
+  deleteAllWords,
+  deleteWord,
+  getStorageStatus,
+  getWords,
+  pickStorageFile,
+  reconnectStorageFile
+} from "../lib/storage.js";
+
+let words = [];
+let currentQuestion = null;
+let answered = false;
+
+const challengePanel = document.querySelector(".challenge-panel");
+const allWordsPanel = document.querySelector(".all-words-panel");
+const emptyState = document.querySelector(".empty-state");
+const challengeContent = document.querySelector(".challenge-content");
+const resultPanel = document.querySelector(".answer-result");
+const notice = document.querySelector(".notice");
+const wordList = document.querySelector(".word-list");
+const chooseButton = document.querySelector(".choose-file");
+const reconnectButton = document.querySelector(".reconnect-file");
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+});
+
+document.querySelector(".brand").addEventListener("click", (event) => event.preventDefault());
+document.querySelectorAll(".answer-choice").forEach((button) => {
+  button.addEventListener("click", () => checkAnswer(button.dataset.answer === "true"));
+});
+document.querySelector(".next-question").addEventListener("click", nextQuestion);
+document.querySelector(".delete-all").addEventListener("click", removeAllWords);
+chooseButton.addEventListener("click", () => connectFile(false));
+reconnectButton.addEventListener("click", () => connectFile(true));
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.words) refresh();
+});
+
+async function refresh() {
+  try {
+    words = await getWords();
+    document.querySelector(".total-count").textContent = `${words.length} ${words.length === 1 ? "word" : "words"}`;
+    renderWordList();
+    renderChallenge();
+    await refreshStorageStatus();
+  } catch (error) {
+    showNotice(error);
+  }
+}
+
+async function refreshStorageStatus() {
+  const status = await getStorageStatus();
+  document.querySelector(".storage-status").textContent = status.connected
+    ? "JSON file connected"
+    : status.fileError;
+  chooseButton.hidden = status.connected;
+  reconnectButton.hidden = !status.configured || status.connected;
+}
+
+function switchTab(tabName) {
+  const showChallenge = tabName === "challenge";
+  challengePanel.hidden = !showChallenge;
+  allWordsPanel.hidden = showChallenge;
+  document.querySelectorAll(".tab").forEach((tab) => {
+    const selected = tab.dataset.tab === tabName;
+    tab.classList.toggle("active", selected);
+    tab.setAttribute("aria-selected", String(selected));
+  });
+}
+
+function renderChallenge() {
+  const hasWords = words.length > 0;
+  emptyState.hidden = hasWords;
+  challengeContent.hidden = !hasWords;
+  if (hasWords && !currentQuestion) nextQuestion();
+  if (!hasWords) currentQuestion = null;
+}
+
+function nextQuestion() {
+  if (!words.length) {
+    renderChallenge();
+    return;
+  }
+  const wordEntry = words[Math.floor(Math.random() * words.length)];
+  const meaningEntry = words[Math.floor(Math.random() * words.length)];
+  currentQuestion = {
+    wordEntry,
+    meaningEntry,
+    isTrue: wordEntry.meaning === meaningEntry.meaning
+  };
+  answered = false;
+  resultPanel.hidden = true;
+  resultPanel.className = "answer-result";
+  document.querySelector(".next-question").hidden = true;
+  document.querySelectorAll(".answer-choice").forEach((button) => {
+    button.disabled = false;
+  });
+  document.querySelector(".question-word").textContent = wordEntry.word;
+  document.querySelector(".question-meaning").textContent = meaningEntry.meaning;
+}
+
+function checkAnswer(answer) {
+  if (!currentQuestion || answered) return;
+
+  const correct = answer === currentQuestion.isTrue;
+  answered = true;
+  document.querySelectorAll(".answer-choice").forEach((button) => {
+    button.disabled = true;
+  });
+
+  resultPanel.hidden = false;
+  resultPanel.classList.add(correct ? "correct" : "incorrect");
+  document.querySelector(".result-heading").textContent = correct ? "Correct!" : "Not quite";
+  const correctPair = `${currentQuestion.wordEntry.word} → ${currentQuestion.wordEntry.meaning}`;
+  document.querySelector(".correct-answer").textContent = currentQuestion.isTrue
+    ? `This is a correct match: ${correctPair}`
+    : `The correct meaning for “${currentQuestion.wordEntry.word}” is “${currentQuestion.wordEntry.meaning}”.`;
+
+  const link = document.querySelector(".article-link");
+  const safeUrl = getSafeArticleUrl(currentQuestion.wordEntry.articleUrl);
+  if (safeUrl) {
+    link.href = safeUrl;
+    link.hidden = false;
+    link.textContent = currentQuestion.wordEntry.articleTitle
+      ? `Read where you found this: ${currentQuestion.wordEntry.articleTitle} ↗`
+      : "Read where you found this ↗";
+  } else {
+    link.removeAttribute("href");
+    link.hidden = true;
+  }
+  document.querySelector(".next-question").hidden = false;
+}
+
+function renderWordList() {
+  wordList.replaceChildren();
+  document.querySelector(".list-empty").hidden = words.length > 0;
+  document.querySelector(".delete-all").disabled = words.length === 0;
+
+  for (const word of words) {
+    const row = document.createElement("article");
+    row.className = "word-row";
+    const details = document.createElement("div");
+    const wordText = document.createElement("p");
+    wordText.className = "word-text";
+    wordText.textContent = word.word;
+    const meaning = document.createElement("p");
+    meaning.className = "meaning-text";
+    meaning.textContent = word.meaning;
+    details.append(wordText, meaning);
+
+    const sourceUrl = getSafeArticleUrl(word.articleUrl);
+    if (sourceUrl) {
+      const source = document.createElement("a");
+      source.className = "source-link";
+      source.href = sourceUrl;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      source.textContent = word.articleTitle || word.articleUrl;
+      details.append(source);
+    } else {
+      const source = document.createElement("span");
+      source.className = "source-label";
+      source.textContent = word.articleTitle || word.articleUrl || "No article URL";
+      details.append(source);
+    }
+
+    const removeButton = document.createElement("button");
+    removeButton.className = "danger delete-word";
+    removeButton.type = "button";
+    removeButton.textContent = "Delete";
+    removeButton.addEventListener("click", () => removeOneWord(word.id));
+    row.append(details, removeButton);
+    wordList.append(row);
+  }
+}
+
+async function removeOneWord(id) {
+  setNotice("");
+  try {
+    words = await deleteWord(id);
+    if (currentQuestion?.wordEntry.id === id || currentQuestion?.meaningEntry.id === id) {
+      currentQuestion = null;
+    }
+    await refresh();
+  } catch (error) {
+    showNotice(error);
+  }
+}
+
+async function removeAllWords() {
+  if (!words.length || !window.confirm(`Delete all ${words.length} saved words? This cannot be undone.`)) return;
+  const button = document.querySelector(".delete-all");
+  button.disabled = true;
+  setNotice("");
+  try {
+    words = await deleteAllWords();
+    currentQuestion = null;
+    await refresh();
+  } catch (error) {
+    showNotice(error);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function connectFile(reconnect) {
+  chooseButton.disabled = true;
+  reconnectButton.disabled = true;
+  setNotice("");
+  try {
+    if (reconnect) await reconnectStorageFile();
+    else await pickStorageFile();
+    await refresh();
+  } catch (error) {
+    showNotice(error);
+  } finally {
+    chooseButton.disabled = false;
+    reconnectButton.disabled = false;
+  }
+}
+
+function getSafeArticleUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function setNotice(text) {
+  notice.textContent = text;
+  notice.style.color = "#b42318";
+}
+
+function showNotice(error) {
+  setNotice(error instanceof Error ? error.message : "The requested operation failed.");
+}
+
+refresh();

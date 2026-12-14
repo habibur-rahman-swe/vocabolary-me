@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add to Bangla Vocab</title>
+    <link rel="stylesheet" href="modal.css">
+  </head>
+  <body>
+    <div class="backdrop">
+      <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h1 id="modal-title">Add to Bangla Vocab</h1>
+        <label for="word">English word or phrase</label>
+        <input id="word" type="text" readonly>
+        <label for="article-url">Article URL</label>
+        <input id="article-url" type="url" readonly>
+        <label for="meaning">Bangla meaning</label>
+        <input id="meaning" type="text" required autocomplete="off">
+        <p class="error" role="alert" aria-live="polite"></p>
+        <div class="actions">
+          <button class="cancel" type="button">Cancel</button>
+          <button class="save" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+    <script type="module" src="modal.js"></script>
+  </body>
+</html>

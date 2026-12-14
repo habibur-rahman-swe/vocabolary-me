@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-14T08:28:40.936Z",
+  "words": [
+    {
+      "id": "1a8f5217-a34a-4070-8395-4a5efc89946d",
+      "word": "bilateral",
+      "meaning": "দ্বিপাক্ষিক",
+      "articleUrl": "https://www.daily-sun.com/diplomacy/914768/pm-maldivian-president-hold-closed-door-one-to-one-meeting",
+      "articleTitle": "PM, Maldivian President hold closed-door one-to-one meeting",
+      "createdAt": "2026-12-14T08:17:15.522Z"
+    },
+    {
+      "id": "fa971af3-41a6-4802-bc01-dbc7f8af4519",
+      "word": "ancestral",
+      "meaning": "পৈতৃক",
+      "articleUrl": "https://www.daily-sun.com/politics/914776/two-mps-homes-come-under-gun-attack-in-raozan",
+      "articleTitle": "Two MPs’ homes come under gun attack in Raozan",
+      "createdAt": "2026-12-14T08:27:20.336Z"
+    },
+    {
+      "id": "2d8f2810-90cc-4bac-a63b-b391145b1515",
+      "word": "assailants",
+      "meaning": "আক্রমণকারীরা",
+      "articleUrl": "https://www.daily-sun.com/politics/914776/two-mps-homes-come-under-gun-attack-in-raozan",
+      "articleTitle": "Two MPs’ homes come under gun attack in Raozan",
+      "createdAt": "2026-12-14T08:28:40.933Z"
+    }
+  ]
+}

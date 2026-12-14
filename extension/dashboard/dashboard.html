@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bangla Vocab Builder — Challenge</title>
+    <link rel="stylesheet" href="dashboard.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Bangla Vocab Builder home"><span>অ</span> Bangla Vocab Builder</a>
+      <div class="storage-controls">
+        <span class="storage-status">Checking storage…</span>
+        <button class="secondary choose-file" type="button">Choose storage file</button>
+        <button class="secondary reconnect-file" type="button" hidden>Reconnect storage file</button>
+      </div>
+    </header>
+    <main class="container">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">YOUR PERSONAL WORD BANK</p>
+          <h1>Learn at your own pace</h1>
+          <p class="subheading">No streaks, no limits. Just keep going when you’re ready.</p>
+        </div>
+        <span class="total-count" aria-live="polite">0 words</span>
+      </div>
+
+      <nav class="tabs" aria-label="Dashboard sections">
+        <button class="tab active" type="button" data-tab="challenge">Challenge</button>
+        <button class="tab" type="button" data-tab="all-words">All Words</button>
+      </nav>
+
+      <section class="panel challenge-panel" aria-label="Vocabulary challenge">
+        <div class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">📖</div>
+          <h2>Your word bank is empty</h2>
+          <p>Add words first: select a word on a webpage, right-click, and choose “Add to Bangla Vocab.”</p>
+        </div>
+        <div class="challenge-content" hidden>
+          <p class="mode-label">True or False</p>
+          <div class="pair-card">
+            <div class="pair-item">
+              <span>English word</span>
+              <h2 class="question-word"></h2>
+            </div>
+            <div class="pair-divider" aria-hidden="true">means</div>
+            <div class="pair-item">
+              <span>Bangla meaning</span>
+              <p class="question-meaning"></p>
+            </div>
+          </div>
+          <p class="answer-prompt">Is this meaning correct for the word?</p>
+          <div class="answer-actions" role="group" aria-label="Is this translation correct?">
+            <button class="primary answer-choice" type="button" data-answer="true">True</button>
+            <button class="secondary answer-choice" type="button" data-answer="false">False</button>
+          </div>
+          <div class="answer-result" role="status" aria-live="polite" hidden>
+            <h3 class="result-heading"></h3>
+            <p class="correct-answer"></p>
+            <a class="article-link" target="_blank" rel="noopener noreferrer">Read where you found this ↗</a>
+          </div>
+          <button class="primary next-question" type="button" hidden>Next</button>
+        </div>
+      </section>
+
+      <section class="panel all-words-panel" hidden aria-label="All saved words">
+        <div class="list-heading">
+          <div>
+            <h2>All Words</h2>
+            <p>Your saved vocabulary and its original sources.</p>
+          </div>
+          <button class="danger delete-all" type="button">Delete all</button>
+        </div>
+        <div class="word-list"></div>
+        <div class="list-empty" hidden>No saved words yet. Add a word from any webpage to get started.</div>
+      </section>
+      <p class="notice" role="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="dashboard.js"></script>
+  </body>
+</html>
