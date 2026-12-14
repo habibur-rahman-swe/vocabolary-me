@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T08:28:40.936Z",
+  "updatedAt": "2026-12-14T09:16:47.014Z",
   "words": [
     {
       "id": "1a8f5217-a34a-4070-8395-4a5efc89946d",
@@ -25,6 +25,22 @@
       "articleUrl": "https://www.daily-sun.com/politics/914776/two-mps-homes-come-under-gun-attack-in-raozan",
       "articleTitle": "Two MPs’ homes come under gun attack in Raozan",
       "createdAt": "2026-12-14T08:28:40.933Z"
+    },
+    {
+      "id": "56a7c13f-8971-4fe7-bd85-d311559df84f",
+      "word": "alluded to",
+      "meaning": "ইঙ্গিত দিয়েছেন",
+      "articleUrl": "https://dailycampus.com/2026/12/13/mens-basketball-landrew-breaks-out-for-28-points-as-no-20-uconn-knock-off-no-5-kansas/",
+      "articleTitle": "Men’s Basketball: Landrew breaks out for 28 points as No. 20 UConn knock off No. 5 Kansas | The Daily Campus",
+      "createdAt": "2026-12-14T09:14:02.491Z"
+    },
+    {
+      "id": "4447d031-ddc4-41e6-9d20-9971f6f218b9",
+      "word": "lackluster",
+      "meaning": "প্রাণহীন",
+      "articleUrl": "https://dailycampus.com/2026/12/13/mens-basketball-landrew-breaks-out-for-28-points-as-no-20-uconn-knock-off-no-5-kansas/",
+      "articleTitle": "Men’s Basketball: Landrew breaks out for 28 points as No. 20 UConn knock off No. 5 Kansas | The Daily Campus",
+      "createdAt": "2026-12-14T09:16:47.012Z"
     }
   ]
 }

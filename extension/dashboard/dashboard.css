@@ -105,6 +105,7 @@ h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); letter-spacing: -.03em; }
 .notice { min-height: 20px; margin-top: 14px; color: #b42318; }
 .storage-controls .secondary { white-space: nowrap; }
 .secondary:disabled, .danger:disabled, .primary:disabled { opacity: .6; cursor: wait; }
+.answer-choice:disabled { cursor: default; }
 
 @media (max-width: 650px) {
   .topbar { align-items: flex-start; flex-direction: column; padding: 14px 20px; }
