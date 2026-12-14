@@ -20,6 +20,8 @@ const notice = document.querySelector(".notice");
 const wordList = document.querySelector(".word-list");
 const chooseButton = document.querySelector(".choose-file");
 const reconnectButton = document.querySelector(".reconnect-file");
+const speakButton = document.querySelector(".speak-word");
+let activeUtterance = null;
 
 document.querySelectorAll(".tab").forEach((tab) => {
   tab.addEventListener("click", () => switchTab(tab.dataset.tab));
@@ -29,7 +31,7 @@ document.querySelector(".brand").addEventListener("click", (event) => event.prev
 document.querySelectorAll(".answer-choice").forEach((button) => {
   button.addEventListener("click", () => checkAnswer(button.dataset.answer === "true"));
 });
-document.querySelector(".speak-word").addEventListener("click", pronounceWord);
+speakButton.addEventListener("click", pronounceWord);
 document.querySelector(".next-question").addEventListener("click", nextQuestion);
 document.querySelector(".delete-all").addEventListener("click", removeAllWords);
 chooseButton.addEventListener("click", () => connectFile(false));
@@ -142,13 +144,45 @@ function pronounceWord() {
     return;
   }
 
+  activeUtterance = null;
+  setSpeaking(false);
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(word);
   const englishVoice = chooseEnglishVoice(window.speechSynthesis.getVoices());
   utterance.lang = englishVoice?.lang || "en-US";
   utterance.rate = 0.9;
   if (englishVoice) utterance.voice = englishVoice;
-  window.speechSynthesis.speak(utterance);
+  activeUtterance = utterance;
+  utterance.onstart = () => {
+    if (activeUtterance === utterance) setSpeaking(true);
+  };
+  utterance.onend = () => finishSpeaking(utterance);
+  utterance.onerror = (event) => {
+    if (finishSpeaking(utterance) && event.error !== "canceled") {
+      showNotice(new Error("The browser could not play this pronunciation."));
+    }
+  };
+  try {
+    window.speechSynthesis.speak(utterance);
+  } catch {
+    finishSpeaking(utterance);
+    showNotice(new Error("The browser could not play this pronunciation."));
+  }
+}
+
+function finishSpeaking(utterance) {
+  if (activeUtterance !== utterance) return false;
+  activeUtterance = null;
+  setSpeaking(false);
+  return true;
+}
+
+function setSpeaking(speaking) {
+  speakButton.classList.toggle("speaking", speaking);
+  speakButton.setAttribute(
+    "aria-label",
+    speaking ? "Pronouncing the English word" : "Hear the English word"
+  );
 }
 
 function chooseEnglishVoice(voices) {

@@ -56,7 +56,31 @@ h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); letter-spacing: -.03em; }
 .primary { color: white; background: #146c5a; }
 .primary:hover { background: #105544; }
 .secondary { color: #146c5a; background: #e8f4f0; }
-.speak-word { padding: 8px 11px; white-space: nowrap; }
+.speak-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, color .18s ease;
+}
+.speak-word:hover { transform: translateY(-2px); box-shadow: 0 5px 12px #146c5a24; }
+.speak-word:active { transform: scale(.97); }
+.speak-word:focus-visible { outline: 3px solid #78b9a7; outline-offset: 2px; }
+.speaker-icon { display: inline-block; transform-origin: center; }
+.sound-wave { display: inline-flex; height: 14px; align-items: center; gap: 2px; }
+.sound-wave i { display: block; width: 2px; height: 4px; border-radius: 2px; background: currentColor; }
+.speak-word.speaking {
+  color: white;
+  background: #146c5a;
+  box-shadow: 0 0 0 3px #146c5a22, 0 5px 14px #146c5a33;
+  animation: speaking-glow 1.4s ease-in-out infinite;
+}
+.speak-word.speaking .speaker-icon { animation: speaker-bob .7s ease-in-out infinite alternate; }
+.speak-word.speaking .sound-wave i { animation: sound-wave .65s ease-in-out infinite alternate; }
+.speak-word.speaking .sound-wave i:nth-child(2) { animation-delay: .16s; }
+.speak-word.speaking .sound-wave i:nth-child(3) { animation-delay: .32s; }
 .answer-choice { min-width: 110px; }
 .answer-result { margin-top: 24px; padding: 16px; border-radius: 10px; background: #f0f7f4; }
 .answer-result.correct { border-left: 4px solid #159570; }
@@ -90,4 +114,27 @@ h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); letter-spacing: -.03em; }
   .delete-word { justify-self: start; }
   .pair-card { grid-template-columns: 1fr; gap: 12px; }
   .pair-divider { font-size: 0; }
+}
+
+@keyframes sound-wave {
+  from { transform: scaleY(.5); }
+  to { transform: scaleY(2.4); }
+}
+
+@keyframes speaker-bob {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+
+@keyframes speaking-glow {
+  0%, 100% { box-shadow: 0 0 0 2px #146c5a1c, 0 5px 14px #146c5a2a; }
+  50% { box-shadow: 0 0 0 5px #146c5a12, 0 7px 18px #146c5a38; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speak-word, .speak-word.speaking, .speak-word.speaking .speaker-icon,
+  .speak-word.speaking .sound-wave i {
+    animation: none;
+    transition: none;
+  }
 }
