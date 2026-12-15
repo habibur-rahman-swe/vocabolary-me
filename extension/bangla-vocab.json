@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T09:16:47.014Z",
+  "updatedAt": "2026-12-15T10:19:02.674Z",
   "words": [
     {
       "id": "1a8f5217-a34a-4070-8395-4a5efc89946d",
@@ -41,6 +41,46 @@
       "articleUrl": "https://dailycampus.com/2026/12/13/mens-basketball-landrew-breaks-out-for-28-points-as-no-20-uconn-knock-off-no-5-kansas/",
       "articleTitle": "Men’s Basketball: Landrew breaks out for 28 points as No. 20 UConn knock off No. 5 Kansas | The Daily Campus",
       "createdAt": "2026-12-14T09:16:47.012Z"
+    },
+    {
+      "id": "24c4766b-ecd7-4182-b6de-143e0bc07463",
+      "word": "rivalry",
+      "meaning": "প্রতিদ্বন্দ্বিতা",
+      "articleUrl": "https://www.aljazeera.com/sports/2026/12/15/ipl-vs-psl-last-minute-player-withdrawals-late-signings-schedules-draft",
+      "articleTitle": "IPL vs PSL: Last-minute player withdrawals, late signings, schedules, draft | Cricket | Al Jazeera",
+      "createdAt": "2026-12-15T09:47:02.841Z"
+    },
+    {
+      "id": "ce973108-af17-4280-a77d-c1565035ea38",
+      "word": "unleashing",
+      "meaning": "উন্মুক্ত করা",
+      "articleUrl": "https://www.aljazeera.com/sports/2026/12/15/ipl-vs-psl-last-minute-player-withdrawals-late-signings-schedules-draft",
+      "articleTitle": "IPL vs PSL: Last-minute player withdrawals, late signings, schedules, draft | Cricket | Al Jazeera",
+      "createdAt": "2026-12-15T09:48:34.501Z"
+    },
+    {
+      "id": "0f2a1174-0386-4b46-a8b6-88fa680e0565",
+      "word": "fierce",
+      "meaning": "উগ্র",
+      "articleUrl": "https://www.aljazeera.com/sports/2026/12/15/ipl-vs-psl-last-minute-player-withdrawals-late-signings-schedules-draft",
+      "articleTitle": "IPL vs PSL: Last-minute player withdrawals, late signings, schedules, draft | Cricket | Al Jazeera",
+      "createdAt": "2026-12-15T09:49:10.946Z"
+    },
+    {
+      "id": "e23e8638-f2e2-44e1-b29a-750691a79366",
+      "word": "albeit",
+      "meaning": "যদিও",
+      "articleUrl": "https://www.aljazeera.com/sports/2026/12/15/ipl-vs-psl-last-minute-player-withdrawals-late-signings-schedules-draft",
+      "articleTitle": "IPL vs PSL: Last-minute player withdrawals, late signings, schedules, draft | Cricket | Al Jazeera",
+      "createdAt": "2026-12-15T09:56:01.671Z"
+    },
+    {
+      "id": "beb0d1cb-4705-4a5f-baa4-eb8f784f9248",
+      "word": "ditching",
+      "meaning": "পরিত্যাগ করা",
+      "articleUrl": "https://www.aljazeera.com/sports/2026/12/15/ipl-vs-psl-last-minute-player-withdrawals-late-signings-schedules-draft",
+      "articleTitle": "IPL vs PSL: Last-minute player withdrawals, late signings, schedules, draft | Cricket | Al Jazeera",
+      "createdAt": "2026-12-15T10:19:02.672Z"
     }
   ]
 }
