@@ -46,4 +46,4 @@ The extension writes the complete list to the JSON file whenever a word is saved
 
 ## Challenge
 
-Open the dashboard from the extension popup with **Open Challenge**. Each round independently chooses a saved English word and a saved Bangla meaning. Answer **True** if they match or **False** if they do not. After answering, the dashboard shows the correct match and a link to the source article. With only one saved word, every possible pair is true.
+Open the dashboard from the extension popup with **Open Challenge**. Each round independently chooses a saved English word and a saved Bangla meaning. Answer **True** if they match or **False** if they do not. Correct answers add 1 point and incorrect answers subtract 1 point. The daily score is saved in Chrome storage and resets at midnight in the computer's local timezone. After answering, the dashboard shows the correct match and a link to the source article. With only one saved word, every possible pair is true.

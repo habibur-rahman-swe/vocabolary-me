@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T10:19:02.674Z",
+  "updatedAt": "2026-12-17T07:40:48.086Z",
   "words": [
     {
       "id": "1a8f5217-a34a-4070-8395-4a5efc89946d",
@@ -81,6 +81,62 @@
       "articleUrl": "https://www.aljazeera.com/sports/2026/12/15/ipl-vs-psl-last-minute-player-withdrawals-late-signings-schedules-draft",
       "articleTitle": "IPL vs PSL: Last-minute player withdrawals, late signings, schedules, draft | Cricket | Al Jazeera",
       "createdAt": "2026-12-15T10:19:02.672Z"
+    },
+    {
+      "id": "5cf4c15e-a161-4d1f-bb8b-628ab65d7cd2",
+      "word": "Reckless",
+      "meaning": "বেপরোয়া",
+      "articleUrl": "https://english.thedailycampus.com/politics/4167",
+      "articleTitle": "NCP Leaders Share ‘United Bengal’ Map on Victory Day, Party Calls Move ‘Reckless’ | The Daily Campus",
+      "createdAt": "2026-12-17T06:50:54.911Z"
+    },
+    {
+      "id": "2f15be5a-c7a7-4b71-920c-f7c1118f234b",
+      "word": "incorporating",
+      "meaning": "অন্তর্ভুক্ত করা",
+      "articleUrl": "https://english.thedailycampus.com/politics/4167",
+      "articleTitle": "NCP Leaders Share ‘United Bengal’ Map on Victory Day, Party Calls Move ‘Reckless’ | The Daily Campus",
+      "createdAt": "2026-12-17T06:53:09.102Z"
+    },
+    {
+      "id": "a3321c10-869f-4d70-84ab-33237e545af6",
+      "word": "impulsive",
+      "meaning": "আবেগপ্রবণ",
+      "articleUrl": "https://english.thedailycampus.com/politics/4167",
+      "articleTitle": "NCP Leaders Share ‘United Bengal’ Map on Victory Day, Party Calls Move ‘Reckless’ | The Daily Campus",
+      "createdAt": "2026-12-17T06:58:24.198Z"
+    },
+    {
+      "id": "98b35dee-50f9-4527-ae04-e13686a2c157",
+      "word": "constituency",
+      "meaning": "নির্বাচনী এলাকা",
+      "articleUrl": "https://english.thedailycampus.com/politics/4167",
+      "articleTitle": "NCP Leaders Share ‘United Bengal’ Map on Victory Day, Party Calls Move ‘Reckless’ | The Daily Campus",
+      "createdAt": "2026-12-17T07:00:11.278Z"
+    },
+    {
+      "id": "16981f98-3629-4a94-a721-4e97fef4a0a6",
+      "word": "expansionist",
+      "meaning": "সম্প্রসারণবাদী",
+      "articleUrl": "https://english.thedailycampus.com/politics/4167",
+      "articleTitle": "NCP Leaders Share ‘United Bengal’ Map on Victory Day, Party Calls Move ‘Reckless’ | The Daily Campus",
+      "createdAt": "2026-12-17T07:02:52.956Z"
+    },
+    {
+      "id": "6426a278-edea-4e08-93c1-38abdc3287c0",
+      "word": "imperialist",
+      "meaning": "সাম্রাজ্যবাদী",
+      "articleUrl": "https://english.thedailycampus.com/politics/4167",
+      "articleTitle": "NCP Leaders Share ‘United Bengal’ Map on Victory Day, Party Calls Move ‘Reckless’ | The Daily Campus",
+      "createdAt": "2026-12-17T07:39:48.752Z"
+    },
+    {
+      "id": "ea12f13a-5591-440a-a6b3-6e382aba6d22",
+      "word": "sovereignty",
+      "meaning": "সার্বভৌমত্ব",
+      "articleUrl": "https://english.thedailycampus.com/politics/4167",
+      "articleTitle": "NCP Leaders Share ‘United Bengal’ Map on Victory Day, Party Calls Move ‘Reckless’ | The Daily Campus",
+      "createdAt": "2026-12-17T07:40:48.083Z"
     }
   ]
 }
