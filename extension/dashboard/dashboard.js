@@ -6,11 +6,16 @@ import {
   pickStorageFile,
   reconnectStorageFile
 } from "../lib/storage.js";
+import {
+  adjustDailyScore,
+  getOrInitializeDailyScore
+} from "../lib/idb.js";
 
 let words = [];
 let currentQuestion = null;
 let answered = false;
 let dailyScore = 0;
+let dailyScoreDate = "";
 
 const challengePanel = document.querySelector(".challenge-panel");
 const allWordsPanel = document.querySelector(".all-words-panel");
@@ -42,10 +47,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
   if (changes.words) refresh();
   if (changes.dailyScore || changes.dailyScoreDate) {
-    const newDate = changes.dailyScoreDate?.newValue;
-    const newScore = changes.dailyScore?.newValue;
-    dailyScore = newDate === getLocalDateKey() && Number.isInteger(newScore) ? newScore : 0;
-    renderDailyScore();
+    loadDailyScore().catch(showNotice);
   }
 });
 
@@ -65,12 +67,13 @@ async function refresh() {
 async function loadDailyScore() {
   const today = getLocalDateKey();
   const saved = await chrome.storage.local.get(["dailyScore", "dailyScoreDate"]);
-  dailyScore = saved.dailyScoreDate === today && Number.isInteger(saved.dailyScore)
+  const fallbackScore = saved.dailyScoreDate === today && Number.isInteger(saved.dailyScore)
     ? saved.dailyScore
-    : 0;
-  if (saved.dailyScoreDate !== today || !Number.isInteger(saved.dailyScore)) {
-    await chrome.storage.local.set({ dailyScore, dailyScoreDate: today });
-  }
+    : null;
+  const state = await getOrInitializeDailyScore(today, fallbackScore);
+  dailyScoreDate = state.date;
+  dailyScore = state.score;
+  await chrome.storage.local.set({ dailyScore, dailyScoreDate });
   renderDailyScore();
 }
 
@@ -83,6 +86,17 @@ function getLocalDateKey(date = new Date()) {
 
 function renderDailyScore() {
   document.querySelector(".daily-score").textContent = `Today’s score: ${dailyScore}`;
+}
+
+function showScoreChange(correct) {
+  const change = document.querySelector(".score-change");
+  change.textContent = correct ? "+1 point" : "−1 point";
+  change.classList.toggle("positive", correct);
+  change.classList.toggle("negative", !correct);
+  change.hidden = false;
+  change.classList.remove("score-change-pop");
+  void change.offsetWidth;
+  change.classList.add("score-change-pop");
 }
 
 function scheduleDailyReset() {
@@ -136,7 +150,7 @@ function nextQuestion() {
   currentQuestion = {
     wordEntry,
     meaningEntry,
-    isTrue: wordEntry.meaning === meaningEntry.meaning
+    isTrue: wordEntry.id === meaningEntry.id
   };
   answered = false;
   resultPanel.hidden = true;
@@ -188,13 +202,26 @@ async function checkAnswer(answer) {
 
 async function updateDailyScore(correct) {
   const today = getLocalDateKey();
-  const saved = await chrome.storage.local.get(["dailyScore", "dailyScoreDate"]);
-  const currentScore = saved.dailyScoreDate === today && Number.isInteger(saved.dailyScore)
-    ? saved.dailyScore
-    : 0;
-  dailyScore = currentScore + (correct ? 1 : -1);
-  await chrome.storage.local.set({ dailyScore, dailyScoreDate: today });
+  const delta = correct ? 1 : -1;
+  const previousDate = dailyScoreDate;
+  const previousScore = dailyScore;
+  dailyScoreDate = today;
+  dailyScore = previousDate === today ? previousScore + delta : delta;
   renderDailyScore();
+  showScoreChange(correct);
+  let state;
+  try {
+    state = await adjustDailyScore(today, delta);
+  } catch (error) {
+    dailyScoreDate = previousDate;
+    dailyScore = previousScore;
+    renderDailyScore();
+    throw error;
+  }
+  dailyScoreDate = state.date;
+  dailyScore = state.score;
+  renderDailyScore();
+  await chrome.storage.local.set({ dailyScore, dailyScoreDate });
 }
 
 function pronounceWord() {
