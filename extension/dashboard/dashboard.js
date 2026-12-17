@@ -345,9 +345,21 @@ async function checkAnswer(answer) {
   resultPanel.hidden = false;
   resultPanel.classList.add(correct ? "correct" : "incorrect");
   document.querySelector(".result-heading").textContent = correct ? "Correct!" : "Not quite";
-  document.querySelector(".correct-answer").textContent = currentQuestion.mode === "true-false" && currentQuestion.isTrue
-    ? `This is a correct match: ${currentQuestion.wordEntry.word} → ${currentQuestion.wordEntry.meaning}`
-    : `The correct meaning for “${currentQuestion.wordEntry.word}” is “${currentQuestion.wordEntry.meaning}”.`;
+  let answerText;
+  if (currentQuestion.mode === "true-false" && currentQuestion.isTrue) {
+    answerText = `This is a correct match: ${currentQuestion.wordEntry.word} → ${currentQuestion.wordEntry.meaning}`;
+  } else if (currentQuestion.direction === "bn-to-en") {
+    const banglaMeaning = currentQuestion.mode === "true-false"
+      ? currentQuestion.meaningEntry.meaning
+      : currentQuestion.wordEntry.meaning;
+    const englishWord = currentQuestion.mode === "true-false"
+      ? currentQuestion.meaningEntry.word
+      : currentQuestion.wordEntry.word;
+    answerText = `The correct English word for “${banglaMeaning}” is “${englishWord}”.`;
+  } else {
+    answerText = `The correct Bangla meaning for “${currentQuestion.wordEntry.word}” is “${currentQuestion.wordEntry.meaning}”.`;
+  }
+  document.querySelector(".correct-answer").textContent = answerText;
 
   const link = document.querySelector(".article-link");
   const safeUrl = getSafeArticleUrl(currentQuestion.wordEntry.articleUrl);
