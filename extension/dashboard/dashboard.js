@@ -55,6 +55,9 @@ async function refresh() {
   try {
     await loadDailyScore();
     words = await getWords();
+    if (currentQuestion && !questionEntriesExist(currentQuestion)) {
+      currentQuestion = null;
+    }
     document.querySelector(".total-count").textContent = `${words.length} ${words.length === 1 ? "word" : "words"}`;
     renderWordList();
     renderChallenge();
@@ -145,32 +148,133 @@ function nextQuestion() {
     renderChallenge();
     return;
   }
-  const wordEntry = words[Math.floor(Math.random() * words.length)];
-  const meaningEntry = words[Math.floor(Math.random() * words.length)];
-  currentQuestion = {
-    wordEntry,
-    meaningEntry,
-    isTrue: wordEntry.id === meaningEntry.id
-  };
+  const isMcq = Math.random() < 0.5;
+  const wordEntry = chooseRandom(words);
+  const modeLabel = document.querySelector(".mode-label");
+  const prompt = document.querySelector(".answer-prompt");
+  const trueFalseActions = document.querySelector(".answer-actions");
+  const mcqOptions = document.querySelector(".mcq-options");
+  const meaningPair = document.querySelector(".meaning-pair");
+  const pairDivider = document.querySelector(".pair-divider");
+  const pairCard = document.querySelector(".pair-card");
+
+  if (isMcq) {
+    const options = createMcqOptions(wordEntry);
+    if (options) {
+      currentQuestion = { mode: "mcq", wordEntry, options };
+      modeLabel.textContent = "Multiple choice";
+      prompt.textContent = "Choose the correct Bangla meaning for this word.";
+      trueFalseActions.hidden = true;
+      meaningPair.hidden = true;
+      pairDivider.hidden = true;
+      pairCard.classList.add("mcq-mode");
+      renderMcqOptions(options);
+      mcqOptions.hidden = false;
+    } else {
+      setupTrueFalseQuestion(wordEntry, modeLabel, prompt, trueFalseActions, mcqOptions, meaningPair, pairDivider, pairCard);
+    }
+  } else {
+    setupTrueFalseQuestion(wordEntry, modeLabel, prompt, trueFalseActions, mcqOptions, meaningPair, pairDivider, pairCard);
+  }
+
   answered = false;
   resultPanel.hidden = true;
   resultPanel.className = "answer-result";
   document.querySelector(".next-question").hidden = true;
-  document.querySelectorAll(".answer-choice").forEach((button) => {
+  document.querySelectorAll(".answer-choice, .mcq-option").forEach((button) => {
     button.disabled = false;
+    button.classList.remove("correct-option", "selected-wrong");
   });
   document.querySelector(".question-word").textContent = wordEntry.word;
+}
+
+function setupTrueFalseQuestion(wordEntry, modeLabel, prompt, trueFalseActions, mcqOptions, meaningPair, pairDivider, pairCard) {
+  const meaningEntry = chooseRandom(words);
+  currentQuestion = {
+    mode: "true-false",
+    wordEntry,
+    meaningEntry,
+    isTrue: wordEntry.id === meaningEntry.id
+  };
+  modeLabel.textContent = "True or False";
+  prompt.textContent = "Is this meaning correct for the word?";
+  trueFalseActions.hidden = false;
+  mcqOptions.hidden = true;
+  mcqOptions.replaceChildren();
+  meaningPair.hidden = false;
+  pairDivider.hidden = false;
+  pairCard.classList.remove("mcq-mode");
   document.querySelector(".question-meaning").textContent = meaningEntry.meaning;
+}
+
+function createMcqOptions(correctEntry) {
+  const distractors = [];
+  const usedMeanings = new Set([correctEntry.meaning]);
+
+  for (const entry of shuffle(words.filter((candidate) => candidate.id !== correctEntry.id))) {
+    if (usedMeanings.has(entry.meaning)) continue;
+    usedMeanings.add(entry.meaning);
+    distractors.push(entry);
+    if (distractors.length === 3) break;
+  }
+
+  if (distractors.length < 3) return null;
+  return shuffle([correctEntry, ...distractors]);
+}
+
+function renderMcqOptions(options) {
+  const container = document.querySelector(".mcq-options");
+  container.replaceChildren();
+  for (const option of options) {
+    const button = document.createElement("button");
+    button.className = "secondary mcq-option";
+    button.type = "button";
+    button.textContent = option.meaning;
+    button.addEventListener("click", () => checkAnswer(option.id));
+    container.appendChild(button);
+  }
+}
+
+function chooseRandom(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function shuffle(items) {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+  }
+  return shuffled;
+}
+
+function questionEntriesExist(question) {
+  const ids = question.mode === "mcq"
+    ? [question.wordEntry.id, ...question.options.map((option) => option.id)]
+    : [question.wordEntry.id, question.meaningEntry.id];
+  return ids.every((id) => words.some((word) => word.id === id));
 }
 
 async function checkAnswer(answer) {
   if (!currentQuestion || answered) return;
 
-  const correct = answer === currentQuestion.isTrue;
+  const correct = currentQuestion.mode === "mcq"
+    ? answer === currentQuestion.wordEntry.id
+    : answer === currentQuestion.isTrue;
   answered = true;
-  document.querySelectorAll(".answer-choice").forEach((button) => {
+  document.querySelectorAll(".answer-choice, .mcq-option").forEach((button) => {
     button.disabled = true;
   });
+  if (currentQuestion.mode === "mcq") {
+    currentQuestion.selectedAnswerId = answer;
+    document.querySelectorAll(".mcq-option").forEach((button, index) => {
+      if (currentQuestion.options[index].id === currentQuestion.wordEntry.id) {
+        button.classList.add("correct-option");
+      } else if (currentQuestion.options[index].id === answer) {
+        button.classList.add("selected-wrong");
+      }
+    });
+  }
   try {
     await updateDailyScore(correct);
   } catch (error) {
@@ -180,9 +284,8 @@ async function checkAnswer(answer) {
   resultPanel.hidden = false;
   resultPanel.classList.add(correct ? "correct" : "incorrect");
   document.querySelector(".result-heading").textContent = correct ? "Correct!" : "Not quite";
-  const correctPair = `${currentQuestion.wordEntry.word} → ${currentQuestion.wordEntry.meaning}`;
-  document.querySelector(".correct-answer").textContent = currentQuestion.isTrue
-    ? `This is a correct match: ${correctPair}`
+  document.querySelector(".correct-answer").textContent = currentQuestion.mode === "true-false" && currentQuestion.isTrue
+    ? `This is a correct match: ${currentQuestion.wordEntry.word} → ${currentQuestion.wordEntry.meaning}`
     : `The correct meaning for “${currentQuestion.wordEntry.word}” is “${currentQuestion.wordEntry.meaning}”.`;
 
   const link = document.querySelector(".article-link");
@@ -336,7 +439,7 @@ async function removeOneWord(id) {
   setNotice("");
   try {
     words = await deleteWord(id);
-    if (currentQuestion?.wordEntry.id === id || currentQuestion?.meaningEntry.id === id) {
+    if (currentQuestion && !questionEntriesExist(currentQuestion)) {
       currentQuestion = null;
     }
     await refresh();
