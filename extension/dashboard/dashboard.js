@@ -26,8 +26,10 @@ const notice = document.querySelector(".notice");
 const wordList = document.querySelector(".word-list");
 const chooseButton = document.querySelector(".choose-file");
 const reconnectButton = document.querySelector(".reconnect-file");
-const speakButton = document.querySelector(".speak-word");
+const promptSpeakButton = document.querySelector(".prompt-speak");
+const pairSpeakButton = document.querySelector(".pair-speak");
 let activeUtterance = null;
+let activeSpeakButton = null;
 
 document.querySelectorAll(".tab").forEach((tab) => {
   tab.addEventListener("click", () => switchTab(tab.dataset.tab));
@@ -37,7 +39,12 @@ document.querySelector(".brand").addEventListener("click", (event) => event.prev
 document.querySelectorAll(".answer-choice").forEach((button) => {
   button.addEventListener("click", () => checkAnswer(button.dataset.answer === "true"));
 });
-speakButton.addEventListener("click", pronounceWord);
+promptSpeakButton.addEventListener("click", () => {
+  pronounceWord(currentQuestion?.wordEntry.word, promptSpeakButton);
+});
+pairSpeakButton.addEventListener("click", () => {
+  pronounceWord(currentQuestion?.wordEntry.word, pairSpeakButton);
+});
 document.querySelector(".next-question").addEventListener("click", nextQuestion);
 document.querySelector(".delete-all").addEventListener("click", removeAllWords);
 chooseButton.addEventListener("click", () => connectFile(false));
@@ -150,6 +157,7 @@ function nextQuestion() {
   }
   const isMcq = Math.random() < 0.5;
   const wordEntry = chooseRandom(words);
+  const direction = Math.random() < 0.5 ? "en-to-bn" : "bn-to-en";
   const modeLabel = document.querySelector(".mode-label");
   const prompt = document.querySelector(".answer-prompt");
   const trueFalseActions = document.querySelector(".answer-actions");
@@ -159,22 +167,35 @@ function nextQuestion() {
   const pairCard = document.querySelector(".pair-card");
 
   if (isMcq) {
-    const options = createMcqOptions(wordEntry);
+    const options = createMcqOptions(wordEntry, direction);
     if (options) {
-      currentQuestion = { mode: "mcq", wordEntry, options };
-      modeLabel.textContent = "Multiple choice";
-      prompt.textContent = "Choose the correct Bangla meaning for this word.";
+      currentQuestion = { mode: "mcq", direction, wordEntry, options };
+      modeLabel.textContent = `Multiple choice · ${getDirectionLabel(direction)}`;
+      prompt.textContent = direction === "en-to-bn"
+        ? "Choose the Bangla meaning for this word."
+        : "Choose the English word for this meaning.";
       trueFalseActions.hidden = true;
       meaningPair.hidden = true;
       pairDivider.hidden = true;
       pairCard.classList.add("mcq-mode");
-      renderMcqOptions(options);
+      document.querySelector(".question-label").textContent = direction === "en-to-bn"
+        ? "English word"
+        : "Bangla meaning";
+      document.querySelector(".question-word").textContent = direction === "en-to-bn"
+        ? wordEntry.word
+        : wordEntry.meaning;
+      promptSpeakButton.hidden = direction === "bn-to-en";
+      pairSpeakButton.hidden = true;
+      renderMcqOptions(options, direction);
+      mcqOptions.setAttribute("aria-label", direction === "en-to-bn"
+        ? "Choose the correct Bangla meaning"
+        : "Choose the correct English word");
       mcqOptions.hidden = false;
     } else {
-      setupTrueFalseQuestion(wordEntry, modeLabel, prompt, trueFalseActions, mcqOptions, meaningPair, pairDivider, pairCard);
+      setupTrueFalseQuestion(wordEntry, direction, modeLabel, prompt, trueFalseActions, mcqOptions, meaningPair, pairDivider, pairCard);
     }
   } else {
-    setupTrueFalseQuestion(wordEntry, modeLabel, prompt, trueFalseActions, mcqOptions, meaningPair, pairDivider, pairCard);
+    setupTrueFalseQuestion(wordEntry, direction, modeLabel, prompt, trueFalseActions, mcqOptions, meaningPair, pairDivider, pairCard);
   }
 
   answered = false;
@@ -185,35 +206,54 @@ function nextQuestion() {
     button.disabled = false;
     button.classList.remove("correct-option", "selected-wrong");
   });
-  document.querySelector(".question-word").textContent = wordEntry.word;
 }
 
-function setupTrueFalseQuestion(wordEntry, modeLabel, prompt, trueFalseActions, mcqOptions, meaningPair, pairDivider, pairCard) {
+function setupTrueFalseQuestion(wordEntry, direction, modeLabel, prompt, trueFalseActions, mcqOptions, meaningPair, pairDivider, pairCard) {
   const meaningEntry = chooseRandom(words);
   currentQuestion = {
     mode: "true-false",
+    direction,
     wordEntry,
     meaningEntry,
     isTrue: wordEntry.id === meaningEntry.id
   };
-  modeLabel.textContent = "True or False";
-  prompt.textContent = "Is this meaning correct for the word?";
+  modeLabel.textContent = `True or False · ${getDirectionLabel(direction)}`;
+  prompt.textContent = direction === "en-to-bn"
+    ? "Does this Bangla meaning match the English word?"
+    : "Does this English word match the Bangla meaning?";
   trueFalseActions.hidden = false;
   mcqOptions.hidden = true;
   mcqOptions.replaceChildren();
   meaningPair.hidden = false;
   pairDivider.hidden = false;
   pairCard.classList.remove("mcq-mode");
-  document.querySelector(".question-meaning").textContent = meaningEntry.meaning;
+  document.querySelector(".question-label").textContent = direction === "en-to-bn"
+    ? "English word"
+    : "Bangla meaning";
+  document.querySelector(".meaning-label").textContent = direction === "en-to-bn"
+    ? "Bangla meaning"
+    : "English word";
+  document.querySelector(".question-word").textContent = direction === "en-to-bn"
+    ? wordEntry.word
+    : meaningEntry.meaning;
+  document.querySelector(".question-meaning").textContent = direction === "en-to-bn"
+    ? meaningEntry.meaning
+    : wordEntry.word;
+  promptSpeakButton.hidden = direction === "bn-to-en";
+  pairSpeakButton.hidden = direction === "en-to-bn";
 }
 
-function createMcqOptions(correctEntry) {
+function createMcqOptions(correctEntry, direction) {
+  const optionText = direction === "en-to-bn"
+    ? (entry) => entry.meaning
+    : (entry) => entry.word;
   const distractors = [];
-  const usedMeanings = new Set([correctEntry.meaning]);
+  const usedOptions = new Set([optionText(correctEntry)]);
 
   for (const entry of shuffle(words.filter((candidate) => candidate.id !== correctEntry.id))) {
-    if (usedMeanings.has(entry.meaning)) continue;
-    usedMeanings.add(entry.meaning);
+    const text = optionText(entry);
+    if (usedOptions.has(text)) continue;
+    usedOptions.add(text);
     distractors.push(entry);
     if (distractors.length === 3) break;
   }
@@ -222,16 +262,37 @@ function createMcqOptions(correctEntry) {
   return shuffle([correctEntry, ...distractors]);
 }
 
-function renderMcqOptions(options) {
+function getDirectionLabel(direction) {
+  return direction === "en-to-bn" ? "English → Bangla" : "Bangla → English";
+}
+
+function renderMcqOptions(options, direction) {
   const container = document.querySelector(".mcq-options");
   container.replaceChildren();
   for (const option of options) {
+    const row = document.createElement("div");
+    row.className = "mcq-option-row";
     const button = document.createElement("button");
     button.className = "secondary mcq-option";
     button.type = "button";
-    button.textContent = option.meaning;
+    button.textContent = direction === "en-to-bn" ? option.meaning : option.word;
     button.addEventListener("click", () => checkAnswer(option.id));
-    container.appendChild(button);
+    row.appendChild(button);
+
+    if (direction === "bn-to-en") {
+      const speaker = document.createElement("button");
+      speaker.className = "secondary speak-word choice-speak";
+      speaker.type = "button";
+      speaker.setAttribute("aria-label", `Hear ${option.word}`);
+      speaker.textContent = "🔊";
+      speaker.addEventListener("click", (event) => {
+        event.stopPropagation();
+        pronounceWord(option.word, speaker);
+      });
+      row.appendChild(speaker);
+    }
+
+    container.appendChild(row);
   }
 }
 
@@ -327,8 +388,7 @@ async function updateDailyScore(correct) {
   await chrome.storage.local.set({ dailyScore, dailyScoreDate });
 }
 
-function pronounceWord() {
-  const word = currentQuestion?.wordEntry.word;
+function pronounceWord(word, button) {
   if (!word) return;
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
     showNotice(new Error("Speech playback is not available in this browser."));
@@ -336,7 +396,8 @@ function pronounceWord() {
   }
 
   activeUtterance = null;
-  setSpeaking(false);
+  if (activeSpeakButton) setSpeaking(activeSpeakButton, false);
+  activeSpeakButton = button;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(word);
   const englishVoice = chooseEnglishVoice(window.speechSynthesis.getVoices());
@@ -345,7 +406,7 @@ function pronounceWord() {
   if (englishVoice) utterance.voice = englishVoice;
   activeUtterance = utterance;
   utterance.onstart = () => {
-    if (activeUtterance === utterance) setSpeaking(true);
+    if (activeUtterance === utterance) setSpeaking(button, true);
   };
   utterance.onend = () => finishSpeaking(utterance);
   utterance.onerror = (event) => {
@@ -364,15 +425,18 @@ function pronounceWord() {
 function finishSpeaking(utterance) {
   if (activeUtterance !== utterance) return false;
   activeUtterance = null;
-  setSpeaking(false);
+  if (activeSpeakButton) setSpeaking(activeSpeakButton, false);
+  activeSpeakButton = null;
   return true;
 }
 
-function setSpeaking(speaking) {
-  speakButton.classList.toggle("speaking", speaking);
-  speakButton.setAttribute(
+function setSpeaking(button, speaking) {
+  const defaultLabel = button.dataset.defaultLabel || button.getAttribute("aria-label") || "Hear the English word";
+  button.dataset.defaultLabel = defaultLabel;
+  button.classList.toggle("speaking", speaking);
+  button.setAttribute(
     "aria-label",
-    speaking ? "Pronouncing the English word" : "Hear the English word"
+    speaking ? "Pronouncing the English word" : defaultLabel
   );
 }
 

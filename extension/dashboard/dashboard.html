@@ -44,10 +44,10 @@
           <p class="mode-label">True or False</p>
           <div class="pair-card">
             <div class="pair-item">
-              <span>English word</span>
-              <div class="word-heading">
+              <span class="question-label">English word</span>
+              <div class="word-heading prompt-word-heading">
                 <h2 class="question-word"></h2>
-                <button class="secondary speak-word" type="button" aria-label="Hear the English word">
+                <button class="secondary speak-word prompt-speak" type="button" aria-label="Hear the English word">
                   <span class="speaker-icon" aria-hidden="true">🔊</span>
                   <span>Hear word</span>
                   <span class="sound-wave" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -56,8 +56,15 @@
             </div>
             <div class="pair-divider" aria-hidden="true">means</div>
             <div class="pair-item meaning-pair">
-              <span>Bangla meaning</span>
-              <p class="question-meaning"></p>
+              <span class="meaning-label">Bangla meaning</span>
+              <div class="word-heading meaning-word-heading">
+                <p class="question-meaning"></p>
+                <button class="secondary speak-word pair-speak" type="button" aria-label="Hear the English word" hidden>
+                  <span class="speaker-icon" aria-hidden="true">🔊</span>
+                  <span>Hear word</span>
+                  <span class="sound-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+                </button>
+              </div>
             </div>
           </div>
           <p class="answer-prompt">Is this meaning correct for the word?</p>
